@@ -12,9 +12,20 @@ function spreads(){
   return s;
 }
 const group=()=>spreads().findIndex(a=>a.includes(current));
+// Each page picture is fetched once and kept. If it fails, try the backup picture, then keep trying.
+const kept=new Map();
+function picture(n){
+  if(kept.has(n))return kept.get(n);
+  const d=pages[n],img=new Image();let tries=0;img.waiting=[];img.ready=false;img.style.opacity=0;
+  img.addEventListener('load',()=>{img.ready=true;img.style.opacity=1;img.waiting.splice(0).forEach(f=>f());});
+  img.addEventListener('error',()=>{tries++;if(tries>8){img.waiting.splice(0).forEach(f=>f());return;}setTimeout(()=>{const u=tries%2&&d.jpg?d.jpg:d.image;img.src=tries<2?u:`${u}?r=${tries}`;},tries<2?0:1000*tries);});
+  img.src=d.image;kept.set(n,img);return img;
+}
 function pageNode(n){
   const data=pages[n],el=document.createElement('article');el.className='leaf';el.setAttribute('aria-label',`Page ${n+1}: ${data.title}`);
-  const img=document.createElement('img');img.src=data.image;img.alt=`Page ${n+1}: ${data.title}`;img.width=1530;img.height=1980;img.draggable=false;el.append(img);
+  if(data.thumb)el.style.background=`#fff url(${data.thumb}) center/100% 100% no-repeat`;
+  const img=picture(n);img.alt=`Page ${n+1}: ${data.title}`;img.width=1530;img.height=1980;img.draggable=false;el.append(img);
+  if(!img.ready){const note=document.createElement('p');note.className='wait';note.textContent='Loading page…';el.append(note);img.waiting.push(()=>note.remove());}
   const text=document.createElement('div');text.className='sr-only';text.textContent=data.text;el.append(text);
   for(const l of data.links){
     const a=document.createElement('a');a.style.cssText=`left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;a.setAttribute('aria-label',l.label);a.title=l.label;
@@ -29,9 +40,13 @@ function fit(){
   if(zoomed)width=mobile()?Math.max(740,width*2):Math.max(850,width*1.8);
   document.documentElement.style.setProperty('--pw',`${width}px`);
 }
-function preload(){
-  const s=spreads(),g=group();
-  for(const k of[g+1,g+2,g-1])for(const n of s[k]||[])new Image().src=pages[n].image;
+// Load the pages on screen first, then the nearest ones, two at a time
+let line=0;
+async function preload(){
+  const mine=++line,done=n=>{const i=picture(n);return i.ready?null:new Promise(r=>{i.waiting.push(r);setTimeout(r,15000)})};
+  await Promise.all(spreads()[group()].map(done));
+  const order=pages.map((_,i)=>i).sort((a,b)=>(Math.abs(a-current)-(a>current?.5:0))-(Math.abs(b-current)-(b>current?.5:0)));
+  for(let i=0;i<order.length;i+=2){if(mine!==line)return;await Promise.all(order.slice(i,i+2).map(done));}
 }
 function render(){
   const s=spreads(),g=group(),ids=s[g],last=pages.length-1;
@@ -42,6 +57,7 @@ function render(){
   $('#hint').textContent=current===0?'Open the cover to begin':zoomed?'Scroll to explore the page':mobile()?'Swipe to turn the page':'An open-book view';
   try{history.replaceState(null,'',`#page-${current+1}`)}catch{}
   fit();preload();
+  window.countPages?.(ids,ids.map(n=>pages[n].title));
 }
 async function go(n,animate=true){
   if(!pages.length||busy)return;
