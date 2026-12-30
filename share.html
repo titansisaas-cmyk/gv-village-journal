@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Share with The Village Journal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Lora:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f0;color:#26301f;font:17px/1.5 Lora,Georgia,serif}
+.top{background:#fff;border-bottom:1px solid #ded6b8}.top div,main{max-width:760px;margin:0 auto;padding:12px 16px}.top div{display:flex;align-items:center;justify-content:space-between;gap:12px}.top img{width:128px;height:auto;display:block}
+h1,h2,button,label,legend,.b,.top a{font-family:Montserrat,Arial,sans-serif}h1{font-size:30px;line-height:1.2;color:#2c4a1c;margin:18px 0 6px}h2{font-size:23px;color:#2c4a1c;margin:0 0 4px}p{margin:0 0 10px}a{color:#2c4a1c}.top a{font-weight:800;font-size:15px}
+.pick{display:grid;gap:12px;margin:18px 0}@media(min-width:640px){.pick{grid-template-columns:1fr 1fr 1fr}}
+.pick button{border:0;border-radius:16px;color:#fff;text-align:left;padding:16px;cursor:pointer;min-height:96px;border-bottom:4px solid #ffd97a}
+.pick b{display:block;font-size:18px;color:#ffd97a;margin-bottom:4px}.pick span{font:15px/1.4 Lora,Georgia,serif}
+.s{background:linear-gradient(135deg,#5a2008,#9c3f0f)}.e{background:linear-gradient(135deg,#13294f,#1f569a)}.n{background:linear-gradient(135deg,#3b1457,#6d2563)}
+.pick [aria-pressed=true]{outline:4px solid #2c4a1c;outline-offset:3px}
+form{background:#fff;border:1px solid #ded6b8;border-radius:16px;padding:20px 18px}
+label{display:block;font-weight:600;font-size:16px;margin:16px 0 5px}small{display:block;font:15px/1.4 Lora,Georgia,serif;color:#55553f}
+input:not([type=checkbox]),textarea,select{width:100%;font:17px/1.4 Lora,Georgia,serif;padding:11px 12px;border:1.5px solid #6d6d58;border-radius:10px;background:#fff;color:#222}textarea{min-height:130px}
+.ck{display:flex;gap:12px;align-items:flex-start;font:16px/1.45 Lora,Georgia,serif}.ck input{width:24px;height:24px;flex:none;margin:0}
+.b{border:0;border-radius:99px;background:#2c4a1c;color:#fff;font-weight:800;font-size:17px;padding:14px 26px;min-height:48px;cursor:pointer;margin-top:18px}
+:focus-visible{outline:3px solid #b3261e;outline-offset:2px}[hidden]{display:none!important}
+#msg{font-weight:600;margin:14px 0 0}.ok{background:#eaf3df;border-radius:16px;padding:22px 18px}.hp{position:absolute;left:-9999px}
+</style><style>#gvbar{position:sticky;top:0;z-index:50;background:#2c4a1c;padding:7px 12px;text-align:center;box-shadow:0 2px 8px #0004}#gvbar a{display:inline-block;background:#ffd97a;color:#1d3312;font:800 15px/1.3 Montserrat,Arial,sans-serif;text-decoration:none;padding:10px 20px;border-radius:99px}#gvbar a:focus-visible{outline:3px solid #fff;outline-offset:2px}section[id]{scroll-margin-top:70px!important}#top{scroll-margin-top:70px}#clue{top:64px!important}@media print{#gvbar{display:none}}</style></head><body><div id="gvbar"><a id="gvback" data-page="31" href="index.html#page-31">← Back to page 31 of the Journal</a></div>
+<div class="top"><div><img src="book/journal-logo.png" alt="The Village Journal"></div></div>
+<main><h1>Share with the Journal</h1><p>This Journal belongs to all of us. Pick one to start. It is free, and the next issue comes out in April. Please send it by <b>March 20, 2027</b>.</p>
+<div class="pick" role="group" aria-label="What would you like to share?">
+<button type="button" class="s" data-k="story"><b>Share your story</b><span>A story, poem, recipe or photo.</span></button>
+<button type="button" class="e" data-k="event"><b>Share your event</b><span>A community event this spring.</span></button>
+<button type="button" class="n" data-k="nominate"><b>Nominate someone</b><span>A person who makes your community better.</span></button></div>
+<form id="f" novalidate hidden><h2 id="t" tabindex="-1"></h2><p id="d"></p><div id="x"></div>
+<label for="photo">Add a photo <small>You do not have to. One picture.</small></label><input type="file" id="photo" accept="image/*">
+<label for="name">Your name</label><input id="name" name="Your name" autocomplete="name" required>
+<label for="email">Your email <small>We use it only to reply to you. We do not print it.</small></label><input id="email" name="Your email" type="email" autocomplete="email" required>
+<label for="town">Your town <small>You do not have to.</small></label><input id="town" name="Your town">
+<label class="ck"><input type="checkbox" id="ok" required><span id="okt"></span></label>
+<div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off" id="hp"></div>
+<button class="b" id="go">Send it</button><p id="msg" role="status"></p></form>
+<div id="done" class="ok" hidden tabindex="-1"></div>
+<p style="font-size:15px;margin-top:18px">We may shorten or fix the spelling. We cannot promise to print everything. <a href="fine-print.html">Read the fine print</a></p></main>
+<script>
+const K={
+story:{t:'Share your story',d:'Tell it in your own words. We can help with the rest.',f:[['Title','','text',0],['What is it?','','select',1,['A story','A poem','A recipe','A photo','Something else']],['Your story','For a recipe, list what you need and the steps.','area',1],['How should we credit you?','For example, your full name or first name only.','text',0]],ok:'This is mine, or I have permission to share it. That includes the people in my photo. The Journal may print it and post it online.'},
+event:{t:'Share your community event',d:'For events that bring people together, from April to June. We list them for free.',f:[['Name of the event','','text',1],['Date','','date',1],['Start and end time','','text',1],['Where is it?','Include the address and town.','text',1],['Cost','Write "free" if it is free.','text',1],['Tell us about it','What will people see or do? Can everyone get in with ease?','area',1],['Website or phone for the public','We will print this one.','text',0]],ok:'The details are right, and the Journal may print them and post them online.'},
+nominate:{t:'Nominate someone',d:'Who makes your community better? A helper, a teacher, a coach, a neighbour. We hope to share some of their stories in April.',f:[['Who are you nominating?','','text',1],['Their town','','text',1],['How do you know them?','','text',1],['What have they done?','','area',1],['Who did it help, and what changed?','','area',1],['Do they know you are nominating them?','','select',1,['Yes','Not yet']],['How can we reach them?','You do not have to. Please ask them before you share their email or phone.','text',0],['Are they 18 or older?','','select',1,['Yes','No','I am not sure']]],ok:'What I wrote is true, as far as I know. I understand the Journal will ask this person before it prints anything about them. If they are under 18, it will ask a parent or guardian.'}};
+K.fix={t:'Tell us about a mistake',d:'Thank you for helping us get it right.',f:[['Which page or story?','','text',1],['What should we fix?','','area',1]],ok:'You may use this to fix the Journal.'};
+const $=i=>document.getElementById(i),LIVE=location.hostname.endsWith('vercel.app')||location.hostname.endsWith('ginawaydaganuc.org');let k='';
+const ORD=[...document.querySelectorAll('.pick button')];
+function show(n,focus){if(!K[n])return;k=n;const c=K[n];ORD.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==n));$('done').hidden=true;$('f').hidden=false;$('t').textContent=c.t;$('d').textContent=c.d;$('okt').textContent=c.ok;$('ok').checked=false;$('msg').textContent='';const x=$('x');x.textContent='';
+c.f.forEach((q,i)=>{const l=document.createElement('label');l.htmlFor='q'+i;l.textContent=q[0];const h=[q[1],q[3]||/do not have to/.test(q[1])?'':'You do not have to.'].filter(Boolean).join(' ');if(h){const s=document.createElement('small');s.textContent=h;l.append(s)}
+let e=document.createElement(q[2]=='area'?'textarea':q[2]=='select'?'select':'input');if(q[2]=='text'||q[2]=='date')e.type=q[2];if(q[4])['',...q[4]].forEach(v=>e.add(new Option(v||'Choose one',v)));e.id='q'+i;e.name=q[0];e.required=!!q[3];e.maxLength=6000;x.append(l,e)});
+if(focus){$('t').focus({preventScroll:true});$('f').scrollIntoView({behavior:'smooth',block:'start'})}}
+ORD.forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>show(b.dataset.k,1)});
+const fromHash=()=>show(location.hash.slice(1));addEventListener('hashchange',fromHash);fromHash();
+async function pic(f){if(!f)return null;const u=URL.createObjectURL(f),m=new Image();await new Promise((a,b)=>{m.onload=a;m.onerror=()=>b(Error('pic'));m.src=u});const r=Math.min(1,2000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*r;c.height=m.height*r;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+$('f').onsubmit=async ev=>{ev.preventDefault();const f=$('f'),bad=[...f.elements].find(e=>e.willValidate&&!e.checkValidity());[...f.elements].forEach(e=>e.removeAttribute('aria-invalid'));
+if(bad){bad.setAttribute('aria-invalid','true');$('msg').textContent=bad.id=='ok'?'Please tick the box to agree.':bad.id=='email'&&bad.value?'Please check your email address.':'Please answer: '+bad.name;bad.focus();return}
+$('go').disabled=true;$('msg').textContent='Sending…';
+try{let photo;try{photo=await pic($('photo').files[0])}catch(e){$('msg').textContent='We could not open that picture. Please try a JPG, or send without it.';$('go').disabled=false;return}
+const a=[...f.elements].filter(e=>e.name&&e.id!='hp'&&e.value.trim()).map(e=>[e.name,e.value.trim()]);
+if(LIVE){const r=await fetch('/api/share',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:k,answers:a,photo,website:$('hp').value})});if(!r.ok)throw 0}
+const D=$('done');D.textContent='';const h=document.createElement('h2');h.textContent=LIVE?'Miigwech! We have it.':'This is only a preview.';const p=document.createElement('p');p.textContent=LIVE?'Thank you for sharing. We read every one, and we will write to you if we have a question.':'The form works, but nothing was sent. It will send once the January Journal is live.';D.append(h,p);f.reset();f.hidden=true;D.hidden=false;D.focus()}
+catch(e){$('msg').textContent='Sorry, it did not send. Your words are still here. Please try again, or email them to info@ginawaydaganuc.ca.'}$('go').disabled=false};
+</script><script src="back.js"></script></body></html>
