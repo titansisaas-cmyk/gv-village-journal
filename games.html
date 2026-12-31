@@ -97,4 +97,4 @@ parts.forEach((p,i)=>{p.dataset.i=i;p.setAttribute('tabindex',0);p.setAttribute(
 const act={xwcheck,xwshow,sucheck};$$('[data-a]').forEach(b=>b.onclick=()=>act[b.dataset.a]());
 $$('[data-clear]').forEach(b=>{let t;b.onclick=()=>{if(!t){b.textContent='Tap again to clear';t=setTimeout(()=>{t=0;b.textContent='Start again'},3500);return}clearTimeout(t);t=0;b.textContent='Start again';const k=b.dataset.clear;st[k]=k==='gu'||k==='ws'?[]:{};save();say(k+'m','');if(k==='xw')order.forEach(q=>{cell[q].value='';cell[q].parentNode.classList.remove('bad')});if(k==='su')sb.forEach((x,i)=>{if(D.P[i]==='.'){x.textContent='';x.classList.remove('bad');slab(i)}});if(k==='gu')gu();if(k==='ws')ws();if(k==='tu')parts.forEach(p=>p.style.fill='')}});
 $('#print').onclick=()=>window.print();
-</script><script src="back.js"></script></body></html>
+</script><script src="back.js"></script><script src="stats.js"></script></body></html>
