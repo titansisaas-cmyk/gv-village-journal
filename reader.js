@@ -3,9 +3,13 @@ let pages=[],current=0,zoomed=false,busy=false;
 const $=s=>document.querySelector(s);
 const book=$('#book'),viewport=$('#viewport'),prev=$('#previous'),next=$('#next'),zoom=$('#zoom'),contents=$('#contents'),toc=$('#toc');
 const mobile=()=>window.innerWidth<=760;
+// Computers can show an open book or one large page. The choice is kept, and ?view=page opens on one page.
+let single=false;
+try{single=localStorage.getItem('gvj-view')==='page'}catch(e){}
+{const v=new URLSearchParams(location.search).get('view');if(v==='page')single=true;if(v==='book')single=false;}
 // Cover alone, then facing pages, then the back cover alone
 function spreads(){
-  if(mobile())return pages.map((_,i)=>[i]);
+  if(mobile()||single)return pages.map((_,i)=>[i]);
   const s=[[0]];let i=1;
   for(;i<pages.length-2;i+=2)s.push([i,i+1]);
   for(;i<pages.length;i++)s.push([i]);
@@ -37,6 +41,7 @@ function pageNode(n){
 }
 function fit(){
   let width=mobile()?Math.min(560,window.innerWidth-32):Math.min(570,(window.innerWidth-120)/2,Math.max(350,(window.innerHeight-235)*612/792));
+  if(single&&!mobile())width=Math.min(920,window.innerWidth-100);
   if(zoomed)width=mobile()?Math.max(740,width*2):Math.max(850,width*1.8);
   document.documentElement.style.setProperty('--pw',`${width}px`);
 }
@@ -54,7 +59,7 @@ function render(){
   prev.disabled=g===0;next.disabled=g===s.length-1;
   next.innerHTML=current===0?'Open journal <span aria-hidden="true">→</span>':'Next <span aria-hidden="true">→</span>';
   $('#position').textContent=ids.length===2?`Pages ${ids[0]+1}–${ids[1]+1} of ${last+1}`:current===0?'Front cover':current===last?'Back cover':`Page ${current+1} of ${last+1}`;
-  $('#hint').textContent=current===0?'Open the cover to begin':zoomed?'Scroll to explore the page':mobile()?'Swipe to turn the page':'An open-book view';
+  $('#hint').textContent=current===0?'Open the cover to begin':zoomed?'Scroll to explore the page':mobile()?'Swipe to turn the page':single?'Scroll down to read the page':'An open-book view';
   try{history.replaceState(null,'',`#page-${current+1}`)}catch{}
   fit();preload();
   window.countPages?.(ids,ids.map(n=>pages[n].title));
@@ -65,6 +70,7 @@ async function go(n,animate=true){
   if(spreads()[group()].includes(n)){current=n;return;}
   const forward=n>current,old=book.querySelectorAll('.leaf'),clone=(forward?old[old.length-1]:old[0]).cloneNode(true),oldWidth=old[0].offsetWidth;
   current=n;render();viewport.scrollTo(0,0);
+  if(single&&!mobile()){const y=viewport.getBoundingClientRect().top;if(y<0)window.scrollBy(0,y-8);return;}
   if(animate&&!zoomed&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     busy=true;clone.setAttribute('aria-hidden','true');clone.inert=true;clone.classList.add('turn-sheet');if(!forward)clone.classList.add('back');
     clone.style.width=`${oldWidth}px`;clone.style.left=forward?(book.offsetWidth-oldWidth)+'px':'0px';book.append(clone);
@@ -74,6 +80,10 @@ async function go(n,animate=true){
 next.addEventListener('click',()=>{const s=spreads(),g=group();if(g<s.length-1)go(s[g+1][0])});
 prev.addEventListener('click',()=>{const s=spreads(),g=group();if(g>0)go(s[g-1][0])});
 zoom.addEventListener('click',()=>{zoomed=!zoomed;document.body.classList.toggle('zoomed',zoomed);zoom.textContent=zoomed?'Fit pages':'Zoom in';zoom.setAttribute('aria-pressed',zoomed);render();viewport.scrollTo(0,0)});
+const views=document.querySelectorAll('.views button');
+function showView(){views.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='page')===single));document.body.classList.toggle('single',single);}
+views.forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.view==='page';if(v===single)return;single=v;try{localStorage.setItem('gvj-view',v?'page':'book')}catch(e){}showView();if(pages.length)render();window.countEvent?.(v?'one_page_view':'book_view');}));
+showView();
 function closeContents(){toc.hidden=true;contents.setAttribute('aria-expanded','false');}
 contents.addEventListener('click',()=>{toc.hidden=!toc.hidden;contents.setAttribute('aria-expanded',!toc.hidden)});
 $('#close-toc').addEventListener('click',()=>{closeContents();contents.focus()});
